@@ -41,8 +41,28 @@ def get_rate():
 def get_categories():
     data = _get(f"{BASE}/entity/productfolder")
     cats = data.get("rows", [])
-    # Faqat top-level kategoriyalar
     return [c for c in cats if "productFolder" not in c]
+
+def get_currency_map():
+    """Har tovarning sotuv narxi valyutasini olish: {pid: 'USD'|'UZS'}"""
+    result = {}
+    offset = 0
+    while True:
+        data = _get(f"{BASE}/entity/product",
+                    {"limit": 1000, "offset": offset,
+                     "expand": "salePrices.currency"}, ttl=3600)
+        rows = data.get("rows", [])
+        for p in rows:
+            pid = p["id"]
+            prices = p.get("salePrices", [])
+            if prices:
+                cur = prices[0].get("currency", {})
+                if isinstance(cur, dict):
+                    result[pid] = cur.get("isoCode", "UZS")
+        if len(rows) < 1000:
+            break
+        offset += 1000
+    return result
 
 def get_products(folder_id=None, search=None, limit=24, offset=0):
     params = {"limit": limit, "offset": offset}
@@ -55,24 +75,31 @@ def get_products(folder_id=None, search=None, limit=24, offset=0):
     total = data.get("meta", {}).get("size", 0)
     return rows, total
 
-def enrich(product, rate):
-    """Tovar ma'lumotlarini boyitish va muammolarni belgilash."""
+def enrich(product, rate, currency_map=None):
+    """Tovar ma'lumotlarini boyitish: USD narxlarni UZS ga o'tkazish."""
     p = dict(product)
-    sale = p.get("salePrice", 0) or 0
-    buy  = p.get("price", 0) or 0
+    pid   = p["meta"]["href"].split("/")[-1].split("?")[0]
+    sale  = p.get("salePrice", 0) or 0
+    buy   = p.get("price", 0) or 0
     stock = p.get("stock", 0) or 0
+
+    # Valyuta tekshirish — USD bo'lsa kursga ko'paytirish
+    cur = (currency_map or {}).get(pid, "UZS")
+    if cur == "USD":
+        sale = sale * rate
+        buy  = buy  * rate
 
     p["sale_uzs"] = int(sale)
     p["buy_uzs"]  = int(buy)
     p["stock"]    = int(stock)
-    p["pid"]      = p["meta"]["href"].split("/")[-1].split("?")[0]
+    p["pid"]      = pid
+    p["currency"] = cur
 
-    # Muammolar — saytda ko'rsatiladi
     issues = []
-    if sale == 0:           issues.append("narx_yoq")
-    if buy == 0:            issues.append("tan_narx_yoq")
+    if sale == 0:              issues.append("narx_yoq")
+    if buy == 0:               issues.append("tan_narx_yoq")
     if buy > 0 and buy >= sale: issues.append("foyda_yoq")
-    if stock == 0:          issues.append("stok_yoq")
+    if stock == 0:             issues.append("stok_yoq")
     p["issues"] = issues
     return p
 
@@ -81,10 +108,11 @@ def enrich(product, rate):
 async def home(request: Request):
     rate = get_rate()
     cats = get_categories()
+    cur_map = get_currency_map()
     top, _ = get_products(limit=8)
     return templates.TemplateResponse(request, "index.html", {
         "cats": cats,
-        "top": [enrich(p, rate) for p in top],
+        "top": [enrich(p, rate, cur_map) for p in top],
         "rate": rate,
     })
 
@@ -101,8 +129,9 @@ async def catalog(
     offset = (page - 1) * limit
     current_cat = next((c for c in cats if c["id"] == folder), None) if folder else None
 
+    cur_map = get_currency_map()
     rows, total = get_products(folder, search, limit, offset)
-    products = [enrich(p, rate) for p in rows]
+    products = [enrich(p, rate, cur_map) for p in rows]
     pages = max(1, (total + limit - 1) // limit)
 
     return templates.TemplateResponse(request, "catalog.html", {
