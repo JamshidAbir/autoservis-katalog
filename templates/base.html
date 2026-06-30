@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AutoServis{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="container header-inner">
+    <a href="/" class="logo">
+      <div class="logo-box">LOGO</div>
+    </a>
+
+    <nav class="nav desktop-nav">
+      <a href="/" data-uz="Bosh sahifa" data-ru="Главная">Bosh sahifa</a>
+      <a href="/katalog" data-uz="Katalog" data-ru="Каталог">Katalog</a>
+      <a href="#contact" data-uz="Kontakt" data-ru="Контакты">Kontakt</a>
+    </nav>
+
+    <div class="header-right">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="setLang('uz')">UZ</button>
+        <span>|</span>
+        <button class="lang-btn" onclick="setLang('ru')">RU</button>
+      </div>
+      <a href="tel:+998781485550" class="phone">+998 78 148 55 50</a>
+      <button class="burger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="/" data-uz="Bosh sahifa" data-ru="Главная">Bosh sahifa</a>
+    <a href="/katalog" data-uz="Katalog" data-ru="Каталог">Katalog</a>
+    <a href="#contact" data-uz="Kontakt" data-ru="Контакты">Kontakt</a>
+    <a href="tel:+998781485550">+998 78 148 55 50</a>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" id="contact">
+  <div class="container footer-inner">
+    <div>
+      <div class="logo-box" style="margin-bottom:8px">LOGO</div>
+      <p data-uz="Avtomobil xizmat ko'rsatish uskunalari" data-ru="Оборудование для автосервиса">
+        Avtomobil xizmat ko'rsatish uskunalari
+      </p>
+    </div>
+    <div>
+      <h4 data-uz="Kontakt" data-ru="Контакты">Kontakt</h4>
+      <p>+998 78 148 55 50</p>
+      <p>info@autoservis.uz</p>
+    </div>
+    <div>
+      <h4 data-uz="Manzil" data-ru="Адрес">Manzil</h4>
+      <p data-uz="Toshkent, O'zbekiston" data-ru="Ташкент, Узбекистан">Toshkent, O'zbekiston</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 AutoServis. <span data-uz="Barcha huquqlar himoyalangan" data-ru="Все права защищены">Barcha huquqlar himoyalangan</span></p>
+  </div>
+</footer>
+
+<!-- ZAKAZ MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+<div class="modal" id="zakazModal">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <h3 data-uz="Buyurtma berish" data-ru="Оформить заказ">Buyurtma berish</h3>
+  <p class="modal-product-name" id="modalProductName"></p>
+  <form onsubmit="submitZakaz(event)">
+    <input type="hidden" id="modalProductId">
+    <div class="form-group">
+      <label data-uz="Ismingiz" data-ru="Ваше имя">Ismingiz</label>
+      <input type="text" id="zakazIsm" required placeholder="Jasur">
+    </div>
+    <div class="form-group">
+      <label data-uz="Telefon" data-ru="Телефон">Telefon</label>
+      <input type="tel" id="zakazTel" required placeholder="+998 90 123 45 67">
+    </div>
+    <div class="form-group">
+      <label data-uz="Izoh (ixtiyoriy)" data-ru="Комментарий (необязательно)">Izoh</label>
+      <textarea id="zakazIzoh" rows="2" placeholder="..."></textarea>
+    </div>
+    <button type="submit" class="btn-primary" style="width:100%">
+      <span data-uz="Yuborish" data-ru="Отправить">Yuborish</span>
+    </button>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

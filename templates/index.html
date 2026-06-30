@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}AutoServis — Avtomobil uskunalari{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <h1 data-uz="Avtomobil servis uskunalari" data-ru="Оборудование для автосервиса">
+      Avtomobil servis uskunalari
+    </h1>
+    <p data-uz="759+ tovar. Toshkentda yetkazib berish. Kafolat bilan." data-ru="759+ товаров. Доставка по Ташкенту. С гарантией.">
+      759+ tovar. Toshkentda yetkazib berish. Kafolat bilan.
+    </p>
+    <a href="/katalog" class="btn-primary" data-uz="Katalogni ko'rish →" data-ru="Смотреть каталог →">
+      Katalogni ko'rish →
+    </a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 data-uz="Kategoriyalar" data-ru="Категории">Kategoriyalar</h2>
+    <div class="cats-grid">
+      {% for cat in cats %}
+      <a href="/katalog?folder={{ cat.id }}" class="cat-card">
+        <span class="cat-icon">🔧</span>
+        <span>{{ cat.name }}</span>
+      </a>
+      {% else %}
+      <p style="color:#888">Kategoriyalar yuklanmadi</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-gray">
+  <div class="container">
+    <div class="section-header">
+      <h2 data-uz="Mashhur tovarlar" data-ru="Популярные товары">Mashhur tovarlar</h2>
+      <a href="/katalog" class="link-more" data-uz="Barchasi →" data-ru="Все →">Barchasi →</a>
+    </div>
+    <div class="products-grid">
+      {% for p in top %}
+      <div class="product-card {{ 'has-issues' if p.issues else '' }}">
+        <div class="product-img">
+          <img src="/img/{{ p.pid }}" onerror="this.src='/static/no-image.svg'"
+               alt="{{ p.name }}" loading="lazy">
+          {% if p.stock <= 0 %}
+          <span class="badge badge-out">Tugagan</span>
+          {% elif p.stock <= 3 %}
+          <span class="badge badge-low">{{ p.stock }} ta</span>
+          {% endif %}
+        </div>
+        <div class="product-info">
+          <p class="product-name">{{ p.name }}</p>
+          {% if p.sale_uzs > 0 %}
+          <p class="product-price">{{ "{:,.0f}".format(p.sale_uzs).replace(",", " ") }} so'm</p>
+          {% else %}
+          <p class="product-price price-ask" data-uz="Narx so'ralsin" data-ru="Цена по запросу">Narx so'ralsin</p>
+          {% endif %}
+          <p class="product-stock {{ 'stock-ok' if p.stock > 5 else ('stock-low' if p.stock > 0 else 'stock-out') }}">
+            {% if p.stock > 0 %}Mavjud: {{ p.stock }} ta{% else %}Sotib bo'lindi{% endif %}
+          </p>
+          <button class="btn-order {{ 'btn-disabled' if p.stock <= 0 else '' }}"
+                  data-pid="{{ p.pid }}" data-name="{{ p.name | e }}"
+                  onclick="openModal(this.dataset.pid, this.dataset.name)"
+                  {{ 'disabled' if p.stock <= 0 else '' }}>
+            <span data-uz="Buyurtma berish" data-ru="Заказать">Buyurtma berish</span>
+          </button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature">
+        <span class="feature-icon">🚚</span>
+        <h4 data-uz="Tez yetkazib berish" data-ru="Быстрая доставка">Tez yetkazib berish</h4>
+        <p data-uz="Toshkent bo'ylab 1 kunda" data-ru="По Ташкенту за 1 день">Toshkent bo'ylab 1 kunda</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">✅</span>
+        <h4 data-uz="Kafolat" data-ru="Гарантия">Kafolat</h4>
+        <p data-uz="Barcha tovarlar kafolatli" data-ru="Все товары с гарантией">Barcha tovarlar kafolatli</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">💬</span>
+        <h4 data-uz="Maslahat" data-ru="Консультация">Maslahat</h4>
+        <p data-uz="Bepul texnik maslahat" data-ru="Бесплатная консультация">Bepul texnik maslahat</p>
+      </div>
+      <div class="feature">
+        <span class="feature-icon">💳</span>
+        <h4 data-uz="Qulay to'lov" data-ru="Удобная оплата">Qulay to'lov</h4>
+        <p data-uz="Naqd, karta, muddatli" data-ru="Наличные, карта, рассрочка">Naqd, karta, muddatli</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

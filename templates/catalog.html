@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Katalog | AutoServis{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="container">
+
+    <div class="catalog-top">
+      <div class="breadcrumb">
+        <a href="/" data-uz="Bosh sahifa" data-ru="Главная">Bosh sahifa</a>
+        <span>›</span>
+        <span data-uz="Katalog" data-ru="Каталог">Katalog</span>
+        {% if current_cat %}<span>›</span><span>{{ current_cat.name }}</span>{% endif %}
+      </div>
+      <form method="get" action="/katalog" class="search-form">
+        {% if folder %}<input type="hidden" name="folder" value="{{ folder }}">{% endif %}
+        <input type="text" name="search" value="{{ search }}"
+               placeholder="Tovar qidirish..." class="search-input">
+        <button type="submit" class="btn-search">🔍</button>
+      </form>
+    </div>
+
+    <div class="catalog-layout">
+      <aside class="sidebar">
+        <h3 data-uz="Kategoriyalar" data-ru="Категории">Kategoriyalar</h3>
+        <ul class="cat-list">
+          <li><a href="/katalog" class="{{ 'active' if not folder else '' }}"
+                 data-uz="Barcha tovarlar" data-ru="Все товары">Barcha tovarlar</a></li>
+          {% for cat in cats %}
+          <li><a href="/katalog?folder={{ cat.id }}"
+                 class="{{ 'active' if folder == cat.id else '' }}">{{ cat.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </aside>
+
+      <div class="catalog-main">
+        <div class="catalog-info">
+          <p><span data-uz="Topildi:" data-ru="Найдено:">Topildi:</span> <strong>{{ total }}</strong> ta</p>
+          <p class="rate-info">💱 1 USD = {{ "{:,.0f}".format(rate).replace(",", " ") }} so'm</p>
+        </div>
+
+        {% if products %}
+        <div class="products-grid">
+          {% for p in products %}
+          <div class="product-card {{ 'has-issues' if p.issues else '' }}">
+            <div class="product-img">
+              <img src="/img/{{ p.pid }}" onerror="this.src='/static/no-image.svg'"
+                   alt="{{ p.name }}" loading="lazy">
+              {% if p.stock <= 0 %}
+              <span class="badge badge-out" data-uz="Tugagan" data-ru="Нет в наличии">Tugagan</span>
+              {% elif p.stock <= 3 %}
+              <span class="badge badge-low">{{ p.stock }} ta</span>
+              {% endif %}
+            </div>
+
+            {% if p.issues %}
+            <div class="issues-bar">
+              {% if 'narx_yoq' in p.issues %}<span class="issue-tag">⚠ Narx yo'q</span>{% endif %}
+              {% if 'tan_narx_yoq' in p.issues %}<span class="issue-tag">⚠ Tan narx yo'q</span>{% endif %}
+              {% if 'foyda_yoq' in p.issues %}<span class="issue-tag issue-red">⚠ Foyda yo'q</span>{% endif %}
+            </div>
+            {% endif %}
+
+            <div class="product-info">
+              <p class="product-name">{{ p.name }}</p>
+              {% if p.sale_uzs > 0 %}
+              <p class="product-price">{{ "{:,.0f}".format(p.sale_uzs).replace(",", " ") }} so'm</p>
+              {% else %}
+              <p class="product-price price-ask" data-uz="Narx so'ralsin" data-ru="Цена по запросу">Narx so'ralsin</p>
+              {% endif %}
+              <p class="product-stock {{ 'stock-ok' if p.stock > 5 else ('stock-low' if p.stock > 0 else 'stock-out') }}">
+                {% if p.stock > 0 %}Mavjud: {{ p.stock }} ta{% else %}Sotib bo'lindi{% endif %}
+              </p>
+              <button class="btn-order {{ 'btn-disabled' if p.stock <= 0 else '' }}"
+                      data-pid="{{ p.pid }}" data-name="{{ p.name | e }}"
+                      onclick="openModal(this.dataset.pid, this.dataset.name)"
+                      {{ 'disabled' if p.stock <= 0 else '' }}
+                      data-uz="Buyurtma berish" data-ru="Заказать">
+                Buyurtma berish
+              </button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if pages > 1 %}
+        <div class="pagination">
+          {% if page > 1 %}
+          <a href="?{{ ('folder='+folder+'&') if folder else '' }}{{ ('search='+search+'&') if search else '' }}page={{ page-1 }}" class="page-btn">←</a>
+          {% endif %}
+          {% for pg in range(1, pages+1) %}
+            {% if pg == page %}
+            <span class="page-btn active">{{ pg }}</span>
+            {% elif pg == 1 or pg == pages or (pg >= page-2 and pg <= page+2) %}
+            <a href="?{{ ('folder='+folder+'&') if folder else '' }}{{ ('search='+search+'&') if search else '' }}page={{ pg }}" class="page-btn">{{ pg }}</a>
+            {% elif pg == page-3 or pg == page+3 %}
+            <span class="page-dots">…</span>
+            {% endif %}
+          {% endfor %}
+          {% if page < pages %}
+          <a href="?{{ ('folder='+folder+'&') if folder else '' }}{{ ('search='+search+'&') if search else '' }}page={{ page+1 }}" class="page-btn">→</a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+          <p style="font-size:48px">🔍</p>
+          <p data-uz="Tovar topilmadi" data-ru="Товары не найдены">Tovar topilmadi</p>
+          <a href="/katalog" data-uz="Barchasini ko'rish" data-ru="Показать все">Barchasini ko'rish</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

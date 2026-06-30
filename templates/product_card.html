@@ -1,0 +1,54 @@
+<div class="product-card {% if p.issues %}has-issues{% endif %}">
+  <!-- Rasm -->
+  <div class="product-img">
+    <img src="/img/{{ p.pid }}"
+         onerror="this.src='/static/no-image.svg'"
+         alt="{{ p.name }}"
+         loading="lazy">
+    {% if p.stock <= 0 %}
+    <span class="badge badge-out" data-uz="Tugagan" data-ru="Нет в наличии">Tugagan</span>
+    {% elif p.stock <= 5 %}
+    <span class="badge badge-low">{{ p.stock }} {{ 'ta' }}</span>
+    {% endif %}
+  </div>
+
+  <!-- Muammolar (admin uchun) -->
+  {% if p.issues %}
+  <div class="issues-bar">
+    {% if 'narx_yoq' in p.issues %}
+    <span class="issue-tag" title="Sotuv narxi kiritilmagan">⚠ Narx yo'q</span>
+    {% endif %}
+    {% if 'tan_narx_yoq' in p.issues %}
+    <span class="issue-tag" title="Tan narx kiritilmagan">⚠ Tan narx yo'q</span>
+    {% endif %}
+    {% if 'foyda_yoq' in p.issues %}
+    <span class="issue-tag issue-red" title="Foyda yo'q yoki zarar">⚠ Foyda yo'q</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="product-info">
+    <p class="product-name">{{ p.name }}</p>
+
+    {% if p.sale_uzs > 0 %}
+    <p class="product-price">{{ "{:,.0f}".format(p.sale_uzs).replace(",", " ") }} so'm</p>
+    {% else %}
+    <p class="product-price price-ask" data-uz="Narx so'ralsin" data-ru="Цена по запросу">Narx so'ralsin</p>
+    {% endif %}
+
+    <p class="product-stock {% if p.stock <= 0 %}stock-out{% elif p.stock <= 5 %}stock-low{% else %}stock-ok{% endif %}">
+      {% if p.stock > 0 %}
+      <span data-uz="Mavjud: {{ p.stock }} ta" data-ru="В наличии: {{ p.stock }} шт">Mavjud: {{ p.stock }} ta</span>
+      {% else %}
+      <span data-uz="Sotib bo'lindi" data-ru="Нет в наличии">Sotib bo'lindi</span>
+      {% endif %}
+    </p>
+
+    <button class="btn-order {% if p.stock <= 0 %}btn-disabled{% endif %}"
+            onclick="openModal('{{ p.pid }}', '{{ p.name | replace("'", "\\'") }}')"
+            {% if p.stock <= 0 %}disabled{% endif %}
+            data-uz="Buyurtma berish" data-ru="Заказать">
+      Buyurtma berish
+    </button>
+  </div>
+</div>
