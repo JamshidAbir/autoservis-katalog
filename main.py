@@ -83,11 +83,13 @@ def enrich(product, rate, currency_map=None):
     buy   = p.get("price", 0) or 0
     stock = p.get("stock", 0) or 0
 
-    # Valyuta tekshirish — USD bo'lsa kursga ko'paytirish
+    # Narx < 1000: USD da kiritilgan ($250 kabi) → kursga ko'paytirish
+    # Narx >= 1000: UZS da kiritilgan (150000 so'm kabi) → o'zgarishsiz
     cur = (currency_map or {}).get(pid, "UZS")
-    if cur == "USD":
+    if cur == "USD" and 0 < sale < 1000:
         sale = sale * rate
-        buy  = buy  * rate
+    if cur == "USD" and 0 < buy < 1000:
+        buy = buy * rate
 
     p["sale_uzs"] = int(sale)
     p["buy_uzs"]  = int(buy)
