@@ -1,0 +1,12 @@
+name: Keep Alive
+
+on:
+  schedule:
+    - cron: '*/14 * * * *'  # Har 14 daqiqada
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping AutoServis
+        run: curl -s https://autoservis-katalog.onrender.com > /dev/null && echo "OK"
